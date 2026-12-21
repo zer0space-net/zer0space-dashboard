@@ -44,6 +44,19 @@
   --border:        color-mix(in srgb, var(--accent) 20%, rgba(150, 170, 210, 0.12));
   --border-strong: color-mix(in srgb, var(--accent) 32%, rgba(150, 170, 210, 0.22));
 
+  /* The navy tones used at varying opacity, as bare channels:
+     rgb(var(--c-field) / 0.68). Named for where they sit, so serious.css can
+     swap the whole family for neutral greys in one place. A literal navy rgba()
+     in a page stylesheet would survive the switch and look like a stain. */
+  --c-field: 6 11 22;
+  --c-bar: 4 7 14;
+  --c-rail: 6 10 20;
+  --c-scrim: 2 4 9;
+  --c-well: 3 6 13;
+  --c-panel: 9 14 26;
+  --c-panel-hover: 14 21 38;
+  --c-track: 120 160 225;
+
   --text: #e9eefa;
   --text-dim: #94a5c2;
   --text-faint: #5d6f8f;
@@ -122,6 +135,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
    without it every layout rule has to remember not to collide with `hidden`,
    and the failure is silent. */
 [hidden] { display: none !important; }
+
+/* Markup that belongs to one of the two looks only. data-style is set on <html>
+   by boot.js; the !important is there for the same reason as above. */
+:root[data-style="serious"] .color-only,
+:root:not([data-style="serious"]) .serious-only { display: none !important; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
@@ -140,12 +158,12 @@ ul { margin: 0; padding: 0; list-style: none; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(120, 160, 225, 0.18);
+  background: rgb(var(--c-track) / 0.18);
   border-radius: var(--radius-pill);
   border: 2px solid transparent;
   background-clip: content-box;
 }
-::-webkit-scrollbar-thumb:hover { background: rgba(120, 160, 225, 0.34); background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--c-track) / 0.34); background-clip: content-box; }
 
 /* --- Space background ---------------------------------------------------- */
 /* Three stacked layers, all fixed and pointer-transparent:
@@ -221,7 +239,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   /* Firefox with backdrop-filter disabled, and older WebKit. Without this the
      panels are simply see-through and the text sits on the artwork. */
-  .glass { background: rgba(9, 14, 26, 0.94); }
+  .glass { background: rgb(var(--c-panel) / 0.94); }
 }
 
 /* --- Wordmark ------------------------------------------------------------ */
@@ -342,7 +360,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   padding: 11px 13px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
-  background: rgba(6, 11, 22, 0.68);
+  background: rgb(var(--c-field) / 0.68);
   color: var(--text);
   font-size: 0.92rem;
   transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease), background 0.18s;
@@ -353,7 +371,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
-  background: rgba(6, 11, 22, 0.9);
+  background: rgb(var(--c-field) / 0.9);
 }
 .input[aria-invalid="true"] { border-color: var(--crit); }
 textarea.input { resize: vertical; min-height: 86px; }
@@ -398,7 +416,7 @@ textarea.input { resize: vertical; min-height: 86px; }
   height: 3px;
   flex: 1;
   border-radius: 2px;
-  background: rgba(120, 160, 225, 0.16);
+  background: rgb(var(--c-track) / 0.16);
   transition: background 0.25s var(--ease);
 }
 .pw-label { font-size: 0.74rem; color: var(--text-faint); min-height: 1.1em; }
@@ -461,7 +479,7 @@ textarea.input { resize: vertical; min-height: 86px; }
   top: 0;
   z-index: 40;
   border-bottom: 1px solid var(--border);
-  background: rgba(4, 7, 14, 0.72);
+  background: rgb(var(--c-bar) / 0.72);
   -webkit-backdrop-filter: saturate(1.3) blur(16px);
   backdrop-filter: saturate(1.3) blur(16px);
 }
@@ -490,7 +508,15 @@ textarea.input { resize: vertical; min-height: 86px; }
 /* The three lines that open the header nav below 768px. Hidden on desktop, where
    the links are already on the bar — it exists so the phone layout has somewhere
    to put four links and a language switch that do not fit on one 375 px row. */
-.nav-toggle { display: none; margin-left: auto; }
+.nav-toggle {
+  display: none;
+  margin-left: auto;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-dim);
+}
 .nav-scrim { display: none; }
 
 .site-footer {
@@ -514,7 +540,7 @@ textarea.input { resize: vertical; min-height: 86px; }
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(2, 4, 9, 0.72);
+  background: rgb(var(--c-scrim) / 0.72);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   animation: fade 0.2s var(--ease);
@@ -618,8 +644,9 @@ textarea.input { resize: vertical; min-height: 86px; }
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   overflow: hidden;
-  background: rgba(6, 11, 22, 0.6);
+  background: rgb(var(--c-field) / 0.6);
 }
+.field > .lang-toggle { align-self: flex-start; }
 .lang-toggle button {
   border: 0;
   background: transparent;
@@ -633,6 +660,93 @@ textarea.input { resize: vertical; min-height: 86px; }
 }
 .lang-toggle button:hover { color: var(--text); }
 .lang-toggle button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+
+/* The serious-mode switch: top left on the landing page, the auth pages and the
+   dashboard. On means serious. */
+.style-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  font-weight: 560;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.style-switch:hover { color: var(--text); }
+.style-switch-track {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: rgb(var(--c-field) / 0.6);
+  transition: background 0.18s var(--ease), border-color 0.18s var(--ease);
+}
+.style-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  transition: transform 0.18s var(--ease), background 0.18s var(--ease);
+}
+.style-switch[aria-checked="true"] .style-switch-track { background: var(--accent); border-color: var(--accent); }
+.style-switch[aria-checked="true"] .style-switch-track::after { transform: translateX(14px); background: var(--bg); }
+
+/* The same choice in Settings, as two preview cards. */
+.style-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.style-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 10px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s var(--ease);
+}
+.style-card:hover { border-color: var(--border-strong); }
+.style-card[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.style-card strong { font-size: 0.92rem; margin: 8px 4px 0; }
+.style-card > span:last-child { font-size: 0.8rem; line-height: 1.45; color: var(--text-dim); margin: 0 4px; }
+
+/* The previews show the look they select, not the one that is active, so their
+   colours are literal on purpose. */
+.style-preview {
+  display: grid;
+  grid-template-columns: 26% 1fr;
+  gap: 7px;
+  height: 84px;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  background: #111113;
+  border: 1px solid #2a2a2e;
+}
+.style-preview i { border-radius: 4px; background: #1c1c1f; border: 1px solid #2a2a2e; }
+.style-preview i:first-child { grid-row: span 2; }
+.style-preview i:last-child { background: #ececee; border: 0; height: 12px; width: 46%; align-self: end; }
+.style-preview.is-color {
+  border-color: #1b2c4d;
+  background:
+    radial-gradient(circle at 34% 22%, #cfe1ff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 62% 74%, #cfe1ff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 90% 60%, #cfe1ff 0 1px, transparent 1.5px),
+    radial-gradient(140px 80px at 85% 0%, rgba(47, 125, 251, 0.45), transparent),
+    #050a14;
+}
+.style-preview.is-color i { background: rgba(28, 44, 78, 0.55); border-color: #1f3357; }
+.style-preview.is-color i:last-child { background: #2f7dfb; }
 
 .swatches { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
 .swatch {
@@ -759,6 +873,7 @@ textarea.input { resize: vertical; min-height: 86px; }
   .input-affix { width: 44px; height: 44px; right: 2px; }
   .lang-toggle button { min-height: 44px; min-width: 44px; padding: 10px 16px; font-size: 0.78rem; }
   .check { min-height: 44px; }
+  .style-switch { min-height: 44px; }
   .check input { width: 20px; height: 20px; }
   .swatch { width: 44px; height: 44px; }
   /* The wordmark is the "home" link in both bars; at 26 px tall it was the one
@@ -801,7 +916,7 @@ textarea.input { resize: vertical; min-height: 86px; }
     padding: 10px 14px calc(14px + env(safe-area-inset-bottom));
     max-height: calc(100dvh - 58px);
     overflow-y: auto;
-    background: rgba(4, 7, 14, 0.97);
+    background: rgb(var(--c-bar) / 0.97);
     border-bottom: 1px solid var(--border);
     -webkit-backdrop-filter: saturate(1.3) blur(16px);
     backdrop-filter: saturate(1.3) blur(16px);
@@ -827,7 +942,7 @@ textarea.input { resize: vertical; min-height: 86px; }
     position: fixed;
     inset: 58px 0 0 0;
     z-index: 39;
-    background: rgba(2, 4, 9, 0.55);
+    background: rgb(var(--c-scrim) / 0.55);
   }
 
   /* --- Chrome ------------------------------------------------------------ */

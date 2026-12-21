@@ -54,7 +54,7 @@
 
   /* --- Section highlighting ---------------------------------------------- */
 
-  var links = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"]'));
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"]:not([href="#"])'));
   var targets = links
     .map(function (link) { return document.querySelector(link.getAttribute('href')); })
     .filter(Boolean);

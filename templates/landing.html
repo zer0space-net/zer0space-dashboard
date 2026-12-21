@@ -8,13 +8,14 @@
 {% block sky %}
   {# The server-room shot from the brand sheet, faded into the right edge so it
      frames the hero instead of competing with it (see .sky-photo in main.css). #}
-  <div class="sky-photo" style="background-image:url('/static/img/may-server.jpg')" aria-hidden="true"></div>
+  <div class="color-only sky-photo" style="background-image:url('/static/img/may-server.jpg')" aria-hidden="true"></div>
 {% endblock %}
 
 {% block body %}
 <header class="site-header" id="site-header">
   <div class="shell">
     {{ ui.wordmark("/") }}
+    {{ ui.style_switch() }}
     <nav class="nav" id="site-nav" aria-label="Hauptnavigation">
       <a href="#top" class="is-active" data-i18n="nav.home">Start</a>
       <a href="#features" data-i18n="nav.features">Features</a>
@@ -63,9 +64,32 @@
         </p>
       </div>
 
-      <div class="hero-art reveal reveal-2" aria-hidden="true">
-        <img src="/static/img/may-station.jpg" alt="" width="1100" height="1100" loading="eager" fetchpriority="high">
+      <div class="hero-art color-only reveal reveal-2" aria-hidden="true">
+        <img src="/static/img/may-station.jpg" alt="" width="1100" height="1100" loading="lazy">
         <div class="hero-art-glow"></div>
+      </div>
+
+      {# Serious mode's counterpart to the portrait: the shape of the cluster.
+         Static facts, the same ones the copy and the About dialog state. It is
+         deliberately not a live status: this page is public. #}
+      <div class="hero-panel serious-only reveal reveal-2">
+        <div class="hero-panel-head">
+          <strong data-i18n="hero.panelTitle">Cluster</strong>
+          <span data-i18n="hero.panelSub">9 Maschinen</span>
+        </div>
+        <div class="hero-nodes" aria-hidden="true">
+          {% for _ in range(7) %}<i></i>{% endfor %}
+          <i class="is-state"></i><i class="is-state"></i>
+        </div>
+        <div class="hero-legend">
+          <span><i></i><span data-i18n="hero.legendWorkers">7 austauschbar</span></span>
+          <span><i class="is-state"></i><span data-i18n="hero.legendState">2 für Dateien und Datenbank</span></span>
+        </div>
+        <dl class="hero-facts">
+          <div><dt data-i18n="hero.accessLabel">Zugang</dt><dd data-i18n="hero.accessValue">Ausgehender Tunnel</dd></div>
+          <div><dt data-i18n="hero.accountsLabel">Konten</dt><dd data-i18n="hero.accountsValue">Nur per Einladung</dd></div>
+          <div><dt data-i18n="hero.vaultLabel">Tresor</dt><dd>AES-256-GCM</dd></div>
+        </dl>
       </div>
     </div>
   </section>
@@ -170,7 +194,7 @@
     </div>
 
     <div class="about-body">
-      <img class="about-art" src="/static/img/may-station.jpg" alt="" width="1100" height="1100">
+      <img class="about-art color-only" loading="lazy" src="/static/img/may-station.jpg" alt="" width="1100" height="1100">
       <div class="stack gap-10">
         <p data-i18n="about.body">
           Zer0space ist eine selbstgehostete Plattform für eigene Daten, Dienste und
@@ -194,12 +218,12 @@
       <span class="fact"><strong>100%</strong><span data-i18n="about.factOSS">Open Source</span></span>
     </div>
 
-    <div class="about-sep"></div>
+    <div class="about-sep color-only"></div>
 
     {# Who is May — the mascot, taken from her character sheet and story in
        zer0space-docs. #}
-    <div class="about-may">
-      <img class="about-may-art" src="/static/img/may-avatar.jpg" alt="" width="420" height="420">
+    <div class="about-may color-only">
+      <img class="about-may-art" loading="lazy" src="/static/img/may-avatar.jpg" alt="" width="420" height="420">
       <div class="stack gap-10">
         <h3 data-i18n="about.whoTitle">Wer ist May?</h3>
         <p class="muted" data-i18n="about.whoBody">

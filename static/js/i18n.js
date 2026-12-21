@@ -292,6 +292,38 @@
     'settings.custom': 'Eigene Farbe',
     'settings.language': 'Sprache',
     'settings.chibi': 'May unten rechts anzeigen',
+
+    /* Style switch and the serious landing hero */
+    'style.toggle': 'Seriös-Modus',
+    'settings.style': 'Stil',
+    'settings.styleSerious': 'Seriös',
+    'settings.styleSeriousHint': 'Grau-schwarz mit Weiss, ohne Sterne und ohne May.',
+    'settings.styleColor': 'Farbig',
+    'settings.styleColorHint': 'Mit Sternenhimmel, Akzentfarbe und May.',
+    'settings.styleNote': 'Gilt in diesem Browser, auch für Crimson und Music.',
+    'hero.panelTitle': 'Cluster',
+    'hero.panelSub': '9 Maschinen',
+    'hero.legendWorkers': '7 austauschbar',
+    'hero.legendState': '2 für Dateien und Datenbank',
+    'hero.accessLabel': 'Zugang',
+    'hero.accessValue': 'Ausgehender Tunnel',
+    'hero.accountsLabel': 'Konten',
+    'hero.accountsValue': 'Nur per Einladung',
+    'hero.vaultLabel': 'Tresor',
+
+    /* Wording for the serious style. t() prefers '<key>@serious' while that
+       style is active; the plain key is the colourful one. */
+    'home.mayTitle@serious': 'Status',
+    'home.mayNote@serious': 'Zusammengefasst aus den Kacheln oben. Details stehen im Monitoring.',
+    'may.healthy@serious': 'Alle Systeme laufen normal.',
+    'may.warning@serious': 'Mindestens ein Bereich braucht Aufmerksamkeit.',
+    'may.critical@serious': 'Kritischer Zustand. Details im Monitoring.',
+    'may.unknown@serious': 'Keine Daten. Der Docker-Proxy antwortet nicht.',
+    'ai.assistant@serious': 'Assistent',
+    'loading.text@serious': 'Wird geladen …',
+    'err404.title@serious': 'Seite nicht gefunden',
+    'greeting.night@serious': 'Guten Abend, {name}.',
+
     'settings.password': 'Passwort ändern',
     'settings.currentPw': 'Aktuelles Passwort',
     'settings.newPw': 'Neues Passwort',
@@ -829,6 +861,38 @@
     'settings.custom': 'Custom colour',
     'settings.language': 'Language',
     'settings.chibi': 'Show May in the corner',
+
+    /* Style switch and the serious landing hero */
+    'style.toggle': 'Serious mode',
+    'settings.style': 'Style',
+    'settings.styleSerious': 'Serious',
+    'settings.styleSeriousHint': 'Grey-black with white, no stars and no May.',
+    'settings.styleColor': 'Colourful',
+    'settings.styleColorHint': 'With the starfield, an accent colour and May.',
+    'settings.styleNote': 'Applies to this browser, including Crimson and Music.',
+    'hero.panelTitle': 'Cluster',
+    'hero.panelSub': '9 machines',
+    'hero.legendWorkers': '7 interchangeable',
+    'hero.legendState': '2 for files and database',
+    'hero.accessLabel': 'Access',
+    'hero.accessValue': 'Outbound tunnel',
+    'hero.accountsLabel': 'Accounts',
+    'hero.accountsValue': 'Invitation only',
+    'hero.vaultLabel': 'Vault',
+
+    /* Wording for the serious style. t() prefers '<key>@serious' while that
+       style is active; the plain key is the colourful one. */
+    'home.mayTitle@serious': 'Status',
+    'home.mayNote@serious': 'Summarised from the tiles above. Details are on the monitoring wall.',
+    'may.healthy@serious': 'All systems are running normally.',
+    'may.warning@serious': 'At least one area needs attention.',
+    'may.critical@serious': 'Critical state. See the monitoring wall for details.',
+    'may.unknown@serious': 'No data. The Docker proxy is not answering.',
+    'ai.assistant@serious': 'Assistant',
+    'loading.text@serious': 'Loading …',
+    'err404.title@serious': 'Page not found',
+    'greeting.night@serious': 'Good evening, {name}.',
+
     'settings.password': 'Change password',
     'settings.currentPw': 'Current password',
     'settings.newPw': 'New password',
@@ -1126,7 +1190,9 @@
 
   function t(key, vars) {
     var dict = DICTS[lang] || de;
-    var value = dict[key];
+    var value;
+    if (document.documentElement.getAttribute('data-style') === 'serious') value = dict[key + '@serious'];
+    if (value === undefined) value = dict[key];
     if (value === undefined) value = de[key];
     // A missing key surfaces as the key itself rather than as empty space —
     // silent blanks are how a broken translation ships unnoticed.
@@ -1155,13 +1221,18 @@
     ['data-i18n-alt', 'alt']
   ];
 
-  function applyI18n(root) {
+  /* variantsOnly limits the pass to strings that have a serious wording. A style
+     switch must not touch the rest: scripts overwrite some data-i18n nodes (the
+     view title, for one), and a full pass would reset those. */
+  function applyI18n(root, variantsOnly) {
     var scope = root || document;
     ATTRS.forEach(function (pair) {
       var attr = pair[0];
       var target = pair[1];
       scope.querySelectorAll('[' + attr + ']').forEach(function (el) {
-        var text = t(el.getAttribute(attr));
+        var key = el.getAttribute(attr);
+        if (variantsOnly && de[key + '@serious'] === undefined) return;
+        var text = t(key);
         if (target === null) el.textContent = text;
         else el.setAttribute(target, text);
       });
@@ -1181,6 +1252,8 @@
     // cannot reach it. Views that render themselves listen for this and redraw.
     window.dispatchEvent(new CustomEvent('languagechange:zs', { detail: { lang: next } }));
   }
+
+  window.addEventListener('stylechange:zs', function () { applyI18n(document, true); });
 
   /* Development aid: the two dictionaries must stay at exact parity. */
   function checkParity() {

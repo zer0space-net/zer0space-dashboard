@@ -46,6 +46,18 @@
 {%- endmacro %}
 
 {#
+  Serious mode on/off. On is the default. boot.js wires every
+  [data-style-toggle] on the page and keeps aria-checked in step.
+#}
+{% macro style_switch() -%}
+<button type="button" class="style-switch" role="switch" aria-checked="true" data-style-toggle
+        data-i18n-aria="style.toggle" aria-label="Seriös-Modus">
+  <span class="style-switch-track" aria-hidden="true"></span>
+  <span class="style-switch-label" data-i18n="style.toggle">Seriös-Modus</span>
+</button>
+{%- endmacro %}
+
+{#
   May, bottom right. Purely decorative, so aria-hidden and keyboard-skippable:
   it must never sit between a user and the form they came for.
 #}
@@ -55,7 +67,7 @@
   <div class="chibi-wrap">
     <button type="button" class="chibi-btn" id="chibi-btn"
             data-i18n-title="chibi.title" title="May sagt hallo" aria-hidden="true" tabindex="-1">
-      <img id="chibi-img" src="/static/img/chibi-01.jpg" alt="">
+      <img id="chibi-img" src="/static/img/chibi-01.jpg" alt="" loading="lazy">
     </button>
     <button type="button" class="chibi-dismiss" id="chibi-dismiss"
             data-i18n-aria="chibi.hide" aria-label="May ausblenden">&times;</button>

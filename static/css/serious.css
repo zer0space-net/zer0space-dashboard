@@ -1,0 +1,225 @@
+/* ==========================================================================
+   Serious mode — the default look.
+   --------------------------------------------------------------------------
+   Flat grey-black surfaces, white as the only accent, no starfield, no artwork.
+   The colourful look is everything main.css and the page stylesheets say; this
+   file is loaded after them and only overrides, so deleting it gives the
+   original design back unchanged.
+
+   Every rule is scoped to :root[data-style="serious"], set by boot.js. Markup
+   that exists in one look only carries .color-only / .serious-only instead of
+   being hidden from here.
+   ========================================================================== */
+
+:root[data-style="serious"] {
+  /* !important because the accent picker writes a custom colour as an inline
+     style on <html>. The stored accent survives untouched underneath and is
+     back the moment the style is switched. */
+  --accent: #ececee !important;
+  --accent-soft: rgba(255, 255, 255, 0.08);
+  --accent-line: rgba(255, 255, 255, 0.2);
+  --accent-glow: transparent;
+  --accent-ink: #111113;
+
+  --bg: #111113;
+  --bg-2: #151517;
+  --bg-3: #1c1c1f;
+
+  /* Opaque: with nothing behind them there is nothing to blur. */
+  --glass: #18181a;
+  --glass-2: #1f1f22;
+  --glass-solid: #18181a;
+  --border: #29292d;
+  --border-strong: #3b3b41;
+
+  --c-field: 13 13 15;
+  --c-bar: 17 17 19;
+  --c-rail: 21 21 23;
+  --c-scrim: 0 0 0;
+  --c-well: 13 13 15;
+  --c-panel: 28 28 31;
+  --c-panel-hover: 36 36 40;
+  --c-track: 255 255 255;
+
+  --text: #f3f3f4;
+  --text-dim: #ababb2;
+  --text-faint: #87878f;
+
+  /* Status is the one thing that keeps its hue; it carries information. */
+  --ok: #4cc38a;
+  --warn: #e2b04a;
+  --crit: #ee6a72;
+  --unknown: #87878f;
+
+  --radius-sm: 7px;
+  --radius: 10px;
+  --radius-lg: 12px;
+
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-glow: none;
+  --blur: none;
+}
+
+/* --- Backdrop ------------------------------------------------------------ */
+
+:root[data-style="serious"] .sky { background: var(--bg); }
+:root[data-style="serious"] #starfield { display: none; }
+/* chibi.js toggles `hidden` from its own setting; the style outranks it. */
+:root[data-style="serious"] .chibi { display: none; }
+
+/* --- Shared components --------------------------------------------------- */
+
+:root[data-style="serious"] .glass::before { display: none; }
+
+:root[data-style="serious"] .btn-primary { --btn-bg: var(--accent); }
+:root[data-style="serious"] .btn-primary:hover { --btn-bg: #fff; }
+:root[data-style="serious"] .btn:hover { border-color: var(--border-strong); }
+:root[data-style="serious"] .btn-ghost:hover { --btn-bg: rgba(255, 255, 255, 0.05); }
+
+/* Things change tone on hover instead of lifting off the page. */
+:root[data-style="serious"] :is(.btn, .tile, .host, .service, .feature):hover { transform: none; }
+:root[data-style="serious"] :is(.tile, .host, .service, .feature):hover { border-color: var(--border-strong); }
+:root[data-style="serious"] .service:hover { background: var(--glass-2); }
+
+:root[data-style="serious"] .brand-mark { background: transparent; border-color: var(--border-strong); }
+:root[data-style="serious"] .wordmark { letter-spacing: 0.14em; text-indent: 0; }
+:root[data-style="serious"] .wordmark-hero { letter-spacing: 0.01em; }
+
+:root[data-style="serious"] .badge { letter-spacing: 0.02em; text-transform: none; font-size: 0.74rem; }
+:root[data-style="serious"] .alert-info { color: var(--text); }
+
+/* With a white accent a link inside prose is the same colour as the prose. */
+:root[data-style="serious"] :is(.auth-foot, .docs-body, .about-card p) a {
+  text-decoration: underline;
+  text-decoration-color: var(--text-faint);
+  text-underline-offset: 3px;
+}
+
+/* --- Landing ------------------------------------------------------------- */
+
+:root[data-style="serious"] .hero-copy .eyebrow { display: none; }
+:root[data-style="serious"] .hero-copy h1 { gap: 6px; }
+
+.hero-panel {
+  width: 100%;
+  max-width: 460px;
+  justify-self: end;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--glass);
+}
+.hero-panel-head { display: flex; align-items: baseline; justify-content: space-between; }
+.hero-panel-head strong { font-size: 1.05rem; font-weight: 620; }
+.hero-panel-head span { font-size: 0.86rem; color: var(--text-dim); }
+
+.hero-nodes { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; margin-top: 22px; }
+.hero-nodes i { height: 58px; border-radius: 5px; background: #35353a; }
+.hero-nodes i.is-state { background: var(--accent); }
+
+.hero-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; font-size: 0.8rem; color: var(--text-dim); }
+.hero-legend > span { display: inline-flex; align-items: center; gap: 8px; }
+.hero-legend i { width: 9px; height: 9px; border-radius: 3px; background: #35353a; }
+.hero-legend i.is-state { background: var(--accent); }
+
+.hero-facts { margin: 22px 0 0; font-size: 0.88rem; }
+.hero-facts div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--border); }
+.hero-facts div:last-child { padding-bottom: 0; }
+.hero-facts dt { color: var(--text-dim); }
+.hero-facts dd { margin: 0; text-align: right; }
+
+/* --- Auth ---------------------------------------------------------------- */
+/* The artwork half is gone, so the card is the form. */
+
+:root[data-style="serious"] .auth-card { grid-template-columns: 1fr; max-width: 480px; }
+
+/* --- Dashboard ----------------------------------------------------------- */
+
+.sidebar .style-switch { align-self: flex-start; margin: -8px 0 -4px 4px; }
+.app.is-collapsed .sidebar .style-switch { align-self: center; margin-inline: 0; }
+.app.is-collapsed .style-switch-label { display: none; }
+
+:root[data-style="serious"] .nav-item.is-active { border-color: transparent; }
+/* The Crimson entry carries its red as SVG attributes, which any rule beats. */
+:root[data-style="serious"] .nav-crimson svg,
+:root[data-style="serious"] .nav-crimson svg path { stroke: currentColor; }
+:root[data-style="serious"] .nav-crimson svg path { fill: currentColor; }
+
+:root[data-style="serious"] .who-avatar {
+  display: grid;
+  place-items: center;
+  background: var(--glass-2);
+  border-color: var(--border-strong);
+  color: var(--text-dim);
+}
+:root[data-style="serious"] .who-avatar svg { width: 21px; height: 21px; }
+
+/* Four cards: all in one row, or two by two. An auto-fit leaves one stranded on
+   its own row at common laptop widths. */
+@media (min-width: 1025px) {
+  :root[data-style="serious"] .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1340px) {
+  :root[data-style="serious"] .home-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* The state moves from a glowing rail to a plain dot next to the label. */
+:root[data-style="serious"] .tile::before {
+  left: auto;
+  right: 14px;
+  top: 16px;
+  bottom: auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: none;
+}
+:root[data-style="serious"] :is(.tile-label, .home-figure span, .metric-name, .table th, .wall-label, .wall-heading, .ai-who) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-style="serious"] :is(.tile-label, #view-home .tile-label, .wall-tiles .tile-label) {
+  font-size: 0.79rem;
+  letter-spacing: 0;
+  color: var(--text-dim);
+  padding-right: 16px;
+}
+:root[data-style="serious"] :is(.home-figure span, .table th, .wall-label, .wall-heading) { font-size: 0.79rem; }
+
+:root[data-style="serious"] .bar > i { background: var(--accent); }
+:root[data-style="serious"] .bar.is-warn > i { background: var(--warn); }
+:root[data-style="serious"] .bar.is-crit > i { background: var(--crit); }
+
+:root[data-style="serious"] :is(.service-icon, .feature-icon) { background: var(--glass-2); border-color: var(--border); }
+
+/* --- Status pages -------------------------------------------------------- */
+
+:root[data-style="serious"] .status-code {
+  background: none;
+  color: var(--text);
+  font-weight: 650;
+  text-shadow: none;
+}
+:root[data-style="serious"] .progress-bar { background: var(--accent); }
+
+/* --- Responsive ---------------------------------------------------------- */
+
+@media (max-width: 1024px) {
+  .hero-panel { justify-self: start; max-width: 620px; }
+  .app.is-collapsed .style-switch-label { display: inline; }
+  .app.is-collapsed .sidebar .style-switch { align-self: flex-start; margin-inline: 4px 0; }
+}
+
+@media (max-width: 768px) {
+  .hero-panel { justify-self: center; padding: 20px; }
+  .hero-nodes i { height: 44px; }
+}
+
+/* The header bars on a phone hold the wordmark, this switch, the language and
+   the menu. The label is what can go; it stays available as the aria-label. */
+@media (max-width: 560px) {
+  :is(.site-header, .auth-head) .style-switch-label { display: none; }
+  :is(.site-header, .auth-head) .wordmark { font-size: 0.88rem; letter-spacing: 0.1em; }
+  .site-header .shell { gap: 6px; }
+}

@@ -12,6 +12,7 @@
     <section class="auth-form">
       <header class="auth-head">
         {{ ui.wordmark("/") }}
+        {{ ui.style_switch() }}
         {{ ui.lang_toggle() }}
       </header>
 
@@ -83,8 +84,8 @@
       </footer>
     </section>
 
-    <aside class="auth-art" aria-hidden="true">
-      <img src="/static/img/may-city.jpg" alt="" width="1600" height="900" loading="eager">
+    <aside class="auth-art color-only" aria-hidden="true">
+      <img src="/static/img/may-city.jpg" alt="" width="1600" height="900" loading="lazy">
       <div class="auth-art-copy">
         {{ ui.wordmark_static() }}
         {{ ui.tagline() }}

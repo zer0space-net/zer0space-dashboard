@@ -10,6 +10,37 @@ explains how the code implements them.
 
 ---
 
+## Two styles
+
+The dashboard ships two looks, and the user picks one:
+
+| `data-style` | What it is |
+|---|---|
+| `serious` (default) | Flat grey-black surfaces, white as the only accent, no starfield, no artwork, no May. |
+| `color` | The original look. **The rest of this document describes this one.** |
+
+- The choice lives in `localStorage` as `zs-style`, per browser like the language,
+  because the landing and login pages need it before anybody is signed in. Music
+  and Crimson are same-origin and read the same key.
+- `boot.js` puts it on `<html>` before first paint and wires every
+  `[data-style-toggle]` (the switch, top left) and `[data-style-set]` (the cards in
+  Settings). A change fires `stylechange:zs`.
+- `static/css/serious.css` is loaded last and only overrides. It forces `--accent`
+  with `!important`, since a custom accent is an inline style; the stored accent is
+  untouched and returns with the colourful style.
+- Markup for one style only gets `.color-only` or `.serious-only`. Artwork must
+  also be `loading="lazy"`, so serious mode never downloads it.
+- A string that is May talking gets a second key, `<key>@serious`, in both
+  dictionaries. `t()` prefers it while that style is active.
+- Navy tones used at varying opacity are channel tokens (`rgb(var(--c-field) / .68)`).
+  A literal navy `rgba()` would survive the switch.
+
+Status colours keep their hue in both styles: they are information.
+
+Check a new page in **both** styles.
+
+---
+
 ## The idea
 
 > Nine machines, one window.
@@ -253,7 +284,7 @@ green would be a lie.
 ## Adding a page
 
 1. Extend `templates/base.html`. Fill `title`, `page_css`, `body`, and `sky` if it
-   needs artwork.
+   needs artwork (`.color-only`, see "Two styles").
 2. Import `_macros.html` at the top of the child template and use `ui.wordmark()`
    rather than retyping the logo.
 3. Load `main.css` first (base.html does it) and exactly one page stylesheet.

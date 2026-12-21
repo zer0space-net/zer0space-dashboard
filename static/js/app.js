@@ -451,7 +451,7 @@
 
     el['may-body'].innerHTML =
       '<div class="may-say">' +
-        '<img class="may-face" src="/static/img/may-avatar.jpg" alt="" width="420" height="420">' +
+        '<img class="may-face color-only" src="/static/img/may-avatar.jpg" alt="" width="420" height="420" loading="lazy">' +
         '<p class="may-line" data-state="' + esc(mood) + '">' + esc(t('may.' + mood)) + '</p>' +
       '</div>' +
       '<dl class="home-facts">' +
@@ -1326,6 +1326,13 @@
     renderInvites();
     renderUsers();
     renderAudit();
+    if (window.ZS_AI) window.ZS_AI.render();
+  });
+
+  // A few strings are May talking in one style and plain status in the other.
+  window.addEventListener('stylechange:zs', function () {
+    renderGreeting();
+    renderHome();
     if (window.ZS_AI) window.ZS_AI.render();
   });
 

@@ -22,7 +22,7 @@
    sample below is copied from the file it names. */
 
 window.ZS_DOCS = {
-  version: '4.4.0',
+  version: '4.8.0',
 
   sections: [
 
@@ -1713,7 +1713,8 @@ else:
               '  <head>',
               '    main.css            Design-System (Tokens, Glas, Buttons, …)',
               '    <Seiten>.css        genau eine Seiten-Stildatei danach',
-              '    boot.js   (defer)   Theme VOR dem ersten Paint anwenden',
+              '    serious.css         Seriös-Modus, überschreibt nur, daher zuletzt',
+              '    boot.js             Stil und Akzent VOR dem ersten Paint  ← ohne defer!',
               '  <body>',
               '    …Markup…',
               '    i18n.js             definiert window.t und window.I18N  ← ohne defer!',
@@ -1726,7 +1727,8 @@ else:
               '  <head>',
               '    main.css            design system (tokens, glass, buttons, …)',
               '    <page>.css          exactly one page stylesheet after it',
-              '    boot.js   (defer)   apply the theme BEFORE the first paint',
+              '    serious.css         serious mode, overrides only, hence last',
+              '    boot.js             style and accent BEFORE the first paint  ← no defer!',
               '  <body>',
               '    …markup…',
               '    i18n.js             defines window.t and window.I18N  ← no defer!',
@@ -1739,8 +1741,8 @@ else:
         },
         {
           type: 'p',
-          de: '`i18n.js` **muss vor jedem Seitenskript geladen sein**, weil alle auf `window.t` und `window.I18N` zugreifen. `boot.js` liegt im `<head>`, damit die Seite nicht einen Frame lang in der Standard-Akzentfarbe und in der falschen Sprache rendert und dann umspringt.',
-          en: '`i18n.js` **must load before any page script**, because they all rely on `window.t` and `window.I18N`. `boot.js` sits in the `<head>` so the page does not render one frame in the default accent and the wrong language and then snap.'
+          de: '`i18n.js` **muss vor jedem Seitenskript geladen sein**, weil alle auf `window.t` und `window.I18N` zugreifen. `boot.js` liegt im `<head>`, damit die Seite nicht einen Frame lang im falschen Stil rendert und dann umspringt.',
+          en: '`i18n.js` **must load before any page script**, because they all rely on `window.t` and `window.I18N`. `boot.js` sits in the `<head>` so the page does not render one frame in the wrong style and then snap.'
         },
         {
           type: 'table',
@@ -1751,6 +1753,7 @@ else:
               ['`window.API`', '`get/post/put/del`, `setCsrfToken`, `ApiError` mit `.code`, `.status`, `.message`.'],
               ['`window.ZS_UI`', '`openModal`, `closeModal`, `copy`, `copyWithFeedback`, `bytes`, `rate`, `percent`, `dateTime`, `relative`, **`esc`**, **`safeUrl`**.'],
               ['`window.ZS_THEME`', '`presets`, `apply`, `save`, `current`.'],
+              ['`window.ZS_STYLE`', '`current`, `save`: `serious` oder `color`. Löst `stylechange:zs` aus.'],
               ['`window.ZS_DOCS`', 'Der Inhalt dieser Seite als Daten.']
             ],
             en: [
@@ -1758,6 +1761,7 @@ else:
               ['`window.API`', '`get/post/put/del`, `setCsrfToken`, `ApiError` with `.code`, `.status`, `.message`.'],
               ['`window.ZS_UI`', '`openModal`, `closeModal`, `copy`, `copyWithFeedback`, `bytes`, `rate`, `percent`, `dateTime`, `relative`, **`esc`**, **`safeUrl`**.'],
               ['`window.ZS_THEME`', '`presets`, `apply`, `save`, `current`.'],
+              ['`window.ZS_STYLE`', '`current`, `save`: `serious` or `color`. Fires `stylechange:zs`.'],
               ['`window.ZS_DOCS`', 'The content of this page, as data.']
             ]
           }
@@ -1836,7 +1840,19 @@ function esc(value) {
           en: 'The chosen language lives in `localStorage` (`zs-lang`) — a per-browser display preference, deliberately not a database column. Switching therefore needs no round trip and no schema change.'
         },
 
-        { type: 'h3', de: 'Das Design-System', en: 'The design system' },
+        { type: 'h3', de: 'Zwei Stile: seriös und farbig', en: 'Two styles: serious and colourful' },
+        {
+          type: 'p',
+          de: 'Standard ist **seriös**: grau-schwarze Flächen, Weiss als einziger Akzent, kein Sternenhimmel, keine May. **Farbig** ist der ursprüngliche Look mit allem davon. Umgeschaltet wird mit dem Schalter oben links oder unter Einstellungen → Darstellung. Die Wahl liegt in `localStorage` (`zs-style`), gilt also pro Browser, und Crimson und Music lesen denselben Schlüssel.',
+          en: 'The default is **serious**: grey-black surfaces, white as the only accent, no starfield, no May. **Colourful** is the original look with all of it. Switch with the toggle at the top left or under Settings → Appearance. The choice lives in `localStorage` (`zs-style`), so it is per browser, and Crimson and Music read the same key.'
+        },
+        {
+          type: 'p',
+          de: '`boot.js` setzt `data-style` auf `<html>`; `serious.css` überschreibt darunter nur die Tokens und ein paar Komponenten. Markup für nur einen Stil trägt `.color-only` oder `.serious-only`. Texte, die im seriösen Stil anders lauten, haben in `i18n.js` einen zweiten Schlüssel mit `@serious`.',
+          en: '`boot.js` sets `data-style` on `<html>`; beneath it `serious.css` overrides only the tokens and a few components. Markup for one style only carries `.color-only` or `.serious-only`. Strings that read differently in the serious style have a second key in `i18n.js` ending in `@serious`.'
+        },
+
+        { type: 'h3', de: 'Das Design-System (farbiger Stil)', en: 'The design system (colourful style)' },
         {
           type: 'p',
           de: 'Fast-Schwarz-Marineblau, **eine** gesättigte Akzentfarbe, Milchglas-Panels über einem Canvas-Sternenfeld, und May (das Maskottchen) als einzige warme Farbe auf der Seite. Der Clou: alles Getönte wird per `color-mix` aus `--accent` abgeleitet — der Themepicker färbt die gesamte Oberfläche um, indem er **eine einzige Variable** schreibt.',
@@ -2608,8 +2624,8 @@ async def crimson_media_proxy(request: Request, proxy_name: str) -> Response:
         { type: 'h3', de: 'Der Akzent folgt dem Dashboard', en: 'The accent follows the dashboard' },
         {
           type: 'p',
-          de: 'Music liest `localStorage` unter `zs-theme` — dem Schlüssel dieses Dashboards. Weil das Gateway die App von **derselben Origin** ausliefert, ist dieser Speicher geteilt: Farbe hier wählen, Music öffnen, und der Player trägt sie bereits. Kein API-Aufruf, kein Query-Parameter, keine Schemaänderung. Ein `storage`-Listener färbt sogar einen offenen Player live um, wenn das Theme in einem anderen Tab gewechselt wird. Dieselbe Mechanik trägt die Sprache (`zs-lang`).',
-          en: 'Music reads `localStorage` under `zs-theme` — this dashboard\'s own key. Because the gateway serves the app from the **same origin**, that storage is shared: pick a colour here, open Music, and the player is already wearing it. No API call, no query parameter, no schema change. A `storage` listener even recolours an open player live when the theme is changed in another tab. The same mechanism carries the language (`zs-lang`).'
+          de: 'Music liest `localStorage` unter `zs-theme` — dem Schlüssel dieses Dashboards. Weil das Gateway die App von **derselben Origin** ausliefert, ist dieser Speicher geteilt: Farbe hier wählen, Music öffnen, und der Player trägt sie bereits. Kein API-Aufruf, kein Query-Parameter, keine Schemaänderung. Ein `storage`-Listener färbt sogar einen offenen Player live um, wenn das Theme in einem anderen Tab gewechselt wird. Dieselbe Mechanik trägt den Stil (`zs-style`) und die Sprache (`zs-lang`).',
+          en: 'Music reads `localStorage` under `zs-theme` — this dashboard\'s own key. Because the gateway serves the app from the **same origin**, that storage is shared: pick a colour here, open Music, and the player is already wearing it. No API call, no query parameter, no schema change. A `storage` listener even recolours an open player live when the theme is changed in another tab. The same mechanism carries the style (`zs-style`) and the language (`zs-lang`).'
         },
 
         { type: 'h3', de: 'Der Scraper', en: 'The scraper' },

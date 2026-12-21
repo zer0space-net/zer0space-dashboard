@@ -101,8 +101,8 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(to top, rgba(3, 6, 13, 0.94) 4%, rgba(3, 6, 13, 0.32) 46%, transparent 78%),
-    linear-gradient(to right, rgba(3, 6, 13, 0.7), transparent 40%);
+    linear-gradient(to top, rgb(var(--c-well) / 0.94) 4%, rgb(var(--c-well) / 0.32) 46%, transparent 78%),
+    linear-gradient(to right, rgb(var(--c-well) / 0.7), transparent 40%);
 }
 .auth-art::after {
   content: "";

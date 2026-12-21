@@ -6,7 +6,7 @@
 {% block page_css %}<link rel="stylesheet" href="/static/css/errors.css?v={{ asset_version }}">{% endblock %}
 
 {% block sky %}
-  <div class="sky-photo sky-photo-wide" style="background-image:url('/static/img/may-terminal.jpg')" aria-hidden="true"></div>
+  <div class="color-only sky-photo sky-photo-wide" style="background-image:url('/static/img/may-terminal.jpg')" aria-hidden="true"></div>
 {% endblock %}
 
 {% block body %}
@@ -36,7 +36,7 @@
 
     {# "Coffee First" — the right amount of levity for a page that means
        "somebody is working on it right now". #}
-    <img class="status-chibi" src="/static/img/chibi-03.jpg" alt="" width="260" height="348">
+    <img class="status-chibi color-only" loading="lazy" src="/static/img/chibi-03.jpg" alt="" width="260" height="348">
   </div>
 </main>
 {% endblock %}

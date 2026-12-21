@@ -75,7 +75,7 @@ src/
 ├── app_release.py  Latest Android app release from GitHub (Settings → App, in-app updates)
 └── main.py      FastAPI app: middleware, routes, lifespan
 static/
-├── css/  main.css (design system) + one file per page family
+├── css/  main.css (design system) + one file per page family + serious.css (default look, last)
 ├── js/   boot → i18n → ui → page script  (load order matters)
 │        docs-content.js  the /docs handbook, as bilingual data
 └── img/  May artwork and the ten chibi stickers
@@ -239,9 +239,16 @@ Rules when touching it:
 
 ## Design
 
-`docs/design.md` is the full account. The short version: near-black navy, one
-saturated blue accent, frosted-glass panels over a canvas starfield, and May (the
-project mascot) as the only warm colour on the page.
+`docs/design.md` is the full account. There are two styles, switchable at runtime
+and shared with Music and Crimson through `localStorage['zs-style']`:
+
+- **`serious`, the default**: flat grey-black, white as the only accent, no
+  starfield, no May. All of it lives in `static/css/serious.css`, loaded last.
+- **`color`**: near-black navy, one saturated accent, frosted-glass panels over a
+  canvas starfield, and May (the project mascot).
+
+Check every UI change in both. Artwork and May belong in `.color-only` markup;
+strings in May's voice need an `@serious` twin in both dictionaries.
 
 - The artwork comes from **`zer0space-docs/may (mascot)/`**. `static/img/` holds
   web-sized derivatives, not originals — regenerate them from that repo rather

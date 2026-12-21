@@ -32,6 +32,8 @@
       </button>
     </div>
 
+    {{ ui.style_switch() }}
+
     <nav class="sidebar-nav" aria-label="Dashboard">
       <button type="button" class="nav-item is-active" data-view="home">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 10.4 12 3.7l8.4 6.7V20a1 1 0 0 1-1 1h-4.6v-6H9.2v6H4.6a1 1 0 0 1-1-1Z"/></svg>
@@ -57,7 +59,7 @@
         <span data-i18n="view.vault">Tresor</span>
       </button>
       {% if crimson_enabled %}
-      <a class="nav-item" href="/crimson">
+      <a class="nav-item nav-crimson" href="/crimson">
         <svg viewBox="0 0 24 24" fill="none" stroke="#e5384d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 6 3.5-6 3.5z" fill="#e5384d"/></svg>
         <span>Crimson</span>
       </a>
@@ -79,7 +81,8 @@
 
     <div class="sidebar-foot">
       <div class="who">
-        <span class="who-avatar" aria-hidden="true"><img src="/static/img/may-avatar.jpg" alt="" width="420" height="420"></span>
+        <span class="who-avatar" aria-hidden="true"><img class="color-only" src="/static/img/may-avatar.jpg" alt="" width="420" height="420" loading="lazy">
+          <svg class="serious-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="9" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg></span>
         <span class="who-text">
           <strong id="who-name">{{ username or "—" }}</strong>
           <span class="badge badge-accent" id="who-role">{{ role or "viewer" }}</span>
@@ -323,10 +326,26 @@
             <header class="panel-head"><h2 data-i18n="settings.appearance">Darstellung</h2></header>
             <div class="panel-body stack gap-18">
               <div class="field">
+                <label id="style-label" data-i18n="settings.style">Stil</label>
+                <div class="style-cards" role="group" aria-labelledby="style-label">
+                  <button type="button" class="style-card" data-style-set="serious" aria-pressed="true">
+                    <span class="style-preview" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <strong data-i18n="settings.styleSerious">Seriös</strong>
+                    <span data-i18n="settings.styleSeriousHint">Grau-schwarz mit Weiss, ohne Sterne und ohne May.</span>
+                  </button>
+                  <button type="button" class="style-card" data-style-set="color" aria-pressed="false">
+                    <span class="style-preview is-color" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <strong data-i18n="settings.styleColor">Farbig</strong>
+                    <span data-i18n="settings.styleColorHint">Mit Sternenhimmel, Akzentfarbe und May.</span>
+                  </button>
+                </div>
+                <p class="faint" data-i18n="settings.styleNote">Gilt in diesem Browser, auch für Crimson und Music.</p>
+              </div>
+              <div class="field color-only">
                 <label data-i18n="settings.accent">Akzentfarbe</label>
                 <div class="swatches" id="swatches"></div>
               </div>
-              <div class="field">
+              <div class="field color-only">
                 <label for="accent-custom" data-i18n="settings.custom">Eigene Farbe</label>
                 <div class="row gap-10">
                   <input type="color" id="accent-custom" class="input color-input" value="#2f7dfb">
@@ -337,7 +356,7 @@
                 <label data-i18n="settings.language">Sprache</label>
                 {{ ui.lang_toggle() }}
               </div>
-              <div class="field">
+              <div class="field color-only">
                 <label class="check">
                   <input type="checkbox" id="chibi-enabled" checked>
                   <span data-i18n="settings.chibi">May unten rechts anzeigen</span>

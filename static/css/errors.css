@@ -72,7 +72,7 @@
   width: min(100%, 360px);
   height: 5px;
   border-radius: var(--radius-pill);
-  background: rgba(120, 160, 225, 0.14);
+  background: rgb(var(--c-track) / 0.14);
   overflow: hidden;
 }
 

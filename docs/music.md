@@ -139,7 +139,8 @@ storage is shared: pick a theme here, open Music, and it is already wearing it.
 No API call and no schema change. It also listens for the `storage` event, so a
 change made in another open dashboard tab recolours the player live.
 
-The same trick carries the language (`zs-lang`).
+The same trick carries the style (`zs-style`, serious or colourful) and the
+language (`zs-lang`).
 
 ## Configuration
 

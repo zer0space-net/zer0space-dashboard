@@ -12,7 +12,7 @@
   'unsafe-inline' in script-src, so an inline block would simply not run — that
   is deliberate, and it is why boot.js exists.
 #}
-<html lang="de" data-theme="aurora">
+<html lang="de" data-theme="aurora" data-style="serious">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -25,10 +25,14 @@
 
   <link rel="stylesheet" href="/static/css/main.css?v={{ asset_version }}">
   {% block page_css %}{% endblock %}
+  {# Last on purpose: it overrides both main.css and the page stylesheet, and
+     every rule in it is scoped to data-style="serious". #}
+  <link rel="stylesheet" href="/static/css/serious.css?v={{ asset_version }}">
 
-  {# Applies the stored theme and language before first paint. Without it the
-     page renders in the default accent and in German for a frame, then snaps. #}
-  <script src="/static/js/boot.js?v={{ asset_version }}" defer></script>
+  {# Applies the stored style and accent before first paint. Blocking rather
+     than deferred: a deferred script may run after the first paint, and the
+     page would flash grey for everyone who picked the colourful look. #}
+  <script src="/static/js/boot.js?v={{ asset_version }}"></script>
 </head>
 
 <body class="{% block body_class %}{% endblock %}">

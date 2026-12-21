@@ -12,6 +12,7 @@
     <section class="auth-form">
       <header class="auth-head">
         {{ ui.wordmark("/") }}
+        {{ ui.style_switch() }}
         {{ ui.lang_toggle() }}
       </header>
 
@@ -91,8 +92,8 @@
 
     {# Same split-card composition as the brand sheet's login mockup: form on
        the left, May on the right, one accent-lit edge between them. #}
-    <aside class="auth-art" aria-hidden="true">
-      <img src="/static/img/may-window.jpg" alt="" width="1600" height="900" loading="eager" fetchpriority="high">
+    <aside class="auth-art color-only" aria-hidden="true">
+      <img src="/static/img/may-window.jpg" alt="" width="1600" height="900" loading="lazy">
       <div class="auth-art-copy">
         {{ ui.wordmark_static() }}
         {{ ui.tagline() }}
