@@ -73,7 +73,14 @@ def is_owner(session: Mapping[str, Any]) -> bool:
 
 
 def _error(status: int, code: str, message: str) -> JSONResponse:
-    return JSONResponse({"error": message, "code": code}, status_code=status)
+    """An error from the gateway itself. ``x-trading-error`` tells main.py so.
+
+    Unavailable is a 503 and never a 502: Cloudflare replaces a 502 from the
+    origin with its own "Bad gateway" page, which hides the reason.
+    """
+    return JSONResponse(
+        {"error": message, "code": code}, status_code=status, headers={"x-trading-error": code}
+    )
 
 
 async def proxy(request: Request, subpath: str, session: Mapping[str, Any]) -> Response:
@@ -100,13 +107,13 @@ async def proxy(request: Request, subpath: str, session: Mapping[str, Any]) -> R
         )
     except httpx.RequestError as err:
         print(f"[trading] upstream unreachable: {type(err).__name__}")
-        return _error(502, "TRADING_UNREACHABLE", "The trading agent is temporarily unreachable.")
+        return _error(503, "TRADING_UNREACHABLE", "The trading agent is temporarily unreachable.")
 
     if upstream.status_code == 401:
         # The agent refused OUR token. Passed on as a 401, the page would send
         # the owner to the login screen although the session is fine.
         print("[trading] the agent rejected the service token, compare TRADING_SERVICE_TOKEN")
-        return _error(502, "TRADING_UNREACHABLE", "The trading agent rejected the service token.")
+        return _error(503, "TRADING_TOKEN_MISMATCH", "The trading agent rejected the service token.")
 
     return Response(
         content=upstream.content,

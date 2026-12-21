@@ -44,5 +44,7 @@ agent's stack runs. The agent joins `dashboard_net` with the alias `trading-api`
   requires the custom header `X-Zer0space-Request` on every change instead, which
   a foreign site cannot send without a CORS preflight. The session cookie is
   `SameSite=Strict` as well.
-- Turns a 401 from the agent into a 502. It means the two tokens differ, not that
+- Turns a 401 from the agent into a 503. It means the two tokens differ, not that
   the session ended.
+- Answers 503, never 502, when the agent is down: Cloudflare replaces a 502 with
+  its own page. A page load gets `trading_down.html`, which names the cause.

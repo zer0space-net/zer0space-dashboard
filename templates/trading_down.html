@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+
+{# Only TRADING_OWNER ever sees this page, so it may name the likely cause. #}
+{% block title %}Trading — Zer0space{% endblock %}
+{% block body_class %}page-status{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="/static/css/errors.css?v={{ asset_version }}">{% endblock %}
+
+{% block body %}
+<main class="status-page" id="main">
+  <div class="status-inner">
+    <header class="status-brand">{{ ui.wordmark("/dashboard") }}</header>
+    <h1 class="status-title" data-i18n="tradingDown.title">Trading ist nicht erreichbar</h1>
+    {% if code == "TRADING_TOKEN_MISMATCH" %}
+    <p class="status-sub muted" data-i18n="tradingDown.token">Der Agent läuft, lehnt aber das Token ab. TRADING_SERVICE_TOKEN muss in beiden Stacks genau gleich sein.</p>
+    {% else %}
+    <p class="status-sub muted" data-i18n="tradingDown.offline">Der Agent antwortet nicht. Prüfe in Portainer, ob der Stack trading läuft, und lies das Log des Dienstes api.</p>
+    {% endif %}
+    <div class="status-actions">
+      <a class="btn btn-primary" href="/trading/" data-i18n="tradingDown.retry">Nochmals versuchen</a>
+      <a class="btn btn-ghost" href="/dashboard" data-i18n="err404.toDashboard">Zum Dashboard</a>
+    </div>
+  </div>
+</main>
+{% endblock %}
+
+{% block chibi %}{% endblock %}

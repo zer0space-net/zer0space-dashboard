@@ -22,7 +22,7 @@
    sample below is copied from the file it names. */
 
 window.ZS_DOCS = {
-  version: '4.9.0',
+  version: '4.9.1',
 
   sections: [
 
@@ -2674,7 +2674,7 @@ async def crimson_media_proxy(request: Request, proxy_name: str) -> Response:
     {
       id: 'trading',
       icon: 'chart-line',
-      title: { de: 'KI-Agent', en: 'AI agent' },
+      title: { de: 'Trading', en: 'Trading' },
       blocks: [
         {
           type: 'lead',

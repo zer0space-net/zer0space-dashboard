@@ -47,7 +47,7 @@ from . import ai, app_release, auth, config, crimson, crimson_sso, db, metrics, 
 # Bump when static assets change in a way browsers must not keep. Templates
 # append it to every CSS/JS URL, which is what makes it safe to serve them with
 # a long max-age despite there being no build step and no content hashes.
-ASSET_VERSION = "4.9.0"
+ASSET_VERSION = "4.9.1"
 
 # Ceiling on a buffered request body. The API only ever receives small JSON
 # objects — the largest legitimate one is a vault entry, capped by
@@ -851,7 +851,12 @@ if config.TRADING_ENABLED:
                 response.headers["cache-control"] = "no-store, private"
                 return response
             return fail(403, "TRADING_FORBIDDEN", "No access to the trading agent")
-        return await trading.proxy(request, path, session)
+        response = await trading.proxy(request, path, session)
+        if wants_html and response.status_code == 503 and "x-trading-error" in response.headers:
+            response = page(request, "trading_down.html", code=response.headers["x-trading-error"])
+            response.status_code = 503
+            response.headers["cache-control"] = "no-store, private"
+        return response
 
 
 @app.exception_handler(ApiError)
