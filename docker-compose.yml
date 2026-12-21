@@ -311,9 +311,10 @@ services:
           memory: 16M
 
   glances:
-    # Floating tag. Worth pinning to a release digest for the same reason as the
-    # socketproxy above, especially while this service is reachable on the LAN.
-    image: nicolargo/glances:latest-full
+    # Pinned on purpose. `latest-full` jumped to 5.0 by itself, which moved the
+    # REST API from /api/4 to /api/5 and showed every node as offline.
+    # src/metrics.py speaks 4 and 5; check it before moving to a new major.
+    image: nicolargo/glances:5.0.0.1-full
     entrypoint: ["python3", "-m", "glances", "-w"]
     hostname: "{{.Node.Hostname}}"
     # pid: host is not supported in Swarm mode — omitted.

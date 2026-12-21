@@ -22,7 +22,7 @@
    sample below is copied from the file it names. */
 
 window.ZS_DOCS = {
-  version: '4.8.0',
+  version: '4.8.1',
 
   sections: [
 
@@ -1474,7 +1474,7 @@ return JSONResponse({"ok": True, "vaultWiped": True})`
               '                     ┌───────────────────────────────┐',
               '                     │  Dashboard  (src/metrics.py)  │',
               '                     └───┬───────────────────────┬───┘',
-              '           /nodes        │                       │   :61208/api/4/…',
+              '           /nodes        │                       │   :61208/api/5/…',
               '           /services     │                       │',
               '           /tasks        ▼                       ▼',
               '            ┌────────────────────┐   ┌──────────────────────────┐',
@@ -1493,7 +1493,7 @@ return JSONResponse({"ok": True, "vaultWiped": True})`
               '                     ┌───────────────────────────────┐',
               '                     │  Dashboard  (src/metrics.py)  │',
               '                     └───┬───────────────────────┬───┘',
-              '           /nodes        │                       │   :61208/api/4/…',
+              '           /nodes        │                       │   :61208/api/5/…',
               '           /services     │                       │',
               '           /tasks        ▼                       ▼',
               '            ┌────────────────────┐   ┌──────────────────────────┐',
@@ -1569,13 +1569,14 @@ security_opt:
     if not addr:
         return {"hostname": hostname, "label": label, "online": False}
     try:
-        system, cpu, mem, fs_data, network = await asyncio.gather(
-            _glances(addr, "system"), _glances(addr, "cpu"), _glances(addr, "mem"),
-            _glances(addr, "fs"), _glances(addr, "network"),
+        version, system = await _glances_system(addr)   # /api/5, sonst /api/4
+        cpu, mem, fs_data, network = await asyncio.gather(
+            _glances_get(addr, version, "cpu"), _glances_get(addr, version, "mem"),
+            _glances_get(addr, version, "fs"), _glances_get(addr, version, "network"),
         )
         ...
-    except Exception:
-        print(f"[metrics] OFFLINE {hostname} ({addr})")
+    except Exception as err:
+        print(f"[metrics] OFFLINE {hostname} ({addr}): {err!r}")
         return {"hostname": hostname, "label": label, "addr": addr, "online": False}`
         },
         {

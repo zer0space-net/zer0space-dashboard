@@ -55,16 +55,51 @@ async def close() -> None:
 # --- Glances ----------------------------------------------------------------
 
 
-async def _glances(addr: str, endpoint: str) -> Any:
-    url = f"http://{addr}:{config.GLANCES_PORT}/api/4/{endpoint}"
+# Glances puts its major version in the path and drops the old one entirely, so
+# an agent upgrade answers 404 on every endpoint and a healthy host turns into
+# an "offline" card. That happened when ``latest-full`` moved to 5.0. Standalone
+# hosts are upgraded separately from the Swarm, so both are spoken at once.
+_API_VERSIONS = (5, 4)
+_api_version: dict[str, int] = {}
+
+
+async def _glances_get(addr: str, version: int, endpoint: str) -> Any:
+    url = f"http://{addr}:{config.GLANCES_PORT}/api/{version}/{endpoint}"
     response = await client().get(url)
     response.raise_for_status()
     return response.json()
 
 
+async def _glances_system(addr: str) -> tuple[int, Any]:
+    """The host's API version and its ``system`` payload.
+
+    The version that answered last is tried first. Only a 404 moves on to the
+    next one: a timeout means the host is down, and asking again would double
+    how long an unreachable host holds up the poll.
+    """
+    known = _api_version.get(addr)
+    order = sorted(_API_VERSIONS, key=lambda v: v != known)
+    for version in order:
+        try:
+            data = await _glances_get(addr, version, "system")
+        except httpx.HTTPStatusError as err:
+            if err.response.status_code != 404 or version == order[-1]:
+                raise
+            continue
+        _api_version[addr] = version
+        return version, data
+    raise RuntimeError("unreachable")
+
+
+def _items(data: Any) -> list[dict[str, Any]]:
+    """Rows of a collection plugin: v5 wraps them in ``data``, v4 does not."""
+    if isinstance(data, dict):
+        data = data["data"] if isinstance(data.get("data"), list) else list(data.values())
+    return [row for row in (data or []) if isinstance(row, dict)]
+
+
 def _gather_disk(data: Any) -> dict[str, Any]:
-    """Glances v4 returns fs as a dict keyed by mount point, or as a list."""
-    items = data if isinstance(data, list) else list((data or {}).values())
+    items = _items(data)
     root = next((f for f in items if f.get("mnt_point") == "/"), None) or (items[0] if items else None)
     if not root:
         return {"used": None, "total": None, "percent": None}
@@ -72,15 +107,17 @@ def _gather_disk(data: Any) -> dict[str, Any]:
 
 
 def _gather_net(data: Any) -> dict[str, float]:
-    if isinstance(data, list):
-        items = [n for n in data if n.get("interface_name") != "lo"]
-    else:
-        items = [v for k, v in (data or {}).items() if k != "lo"]
+    """Bytes per second over every interface but loopback.
+
+    v4 reports the rate in ``*_rate_per_sec`` next to a per-interval delta; v5
+    replaces ``bytes_recv`` / ``bytes_sent`` themselves with the rate.
+    """
     rx = tx = 0.0
-    for n in items:
-        dt = n.get("time_since_update") or 1
-        rx += n.get("rx_rate") if n.get("rx_rate") is not None else (n.get("rx", 0) or 0) / dt
-        tx += n.get("tx_rate") if n.get("tx_rate") is not None else (n.get("tx", 0) or 0) / dt
+    for n in _items(data):
+        if n.get("interface_name") == "lo":
+            continue
+        rx += n.get("bytes_recv_rate_per_sec", n.get("bytes_recv")) or 0
+        tx += n.get("bytes_sent_rate_per_sec", n.get("bytes_sent")) or 0
     return {"rx_rate": rx, "tx_rate": tx}
 
 
@@ -110,12 +147,12 @@ async def poll_host(hostname: str | None, addr: str | None, label: str | None = 
     if not addr:
         return {"hostname": hostname, "label": label, "online": False}
     try:
-        system, cpu, mem, fs_data, network = await asyncio.gather(
-            _glances(addr, "system"),
-            _glances(addr, "cpu"),
-            _glances(addr, "mem"),
-            _glances(addr, "fs"),
-            _glances(addr, "network"),
+        version, system = await _glances_system(addr)
+        cpu, mem, fs_data, network = await asyncio.gather(
+            _glances_get(addr, version, "cpu"),
+            _glances_get(addr, version, "mem"),
+            _glances_get(addr, version, "fs"),
+            _glances_get(addr, version, "network"),
         )
         reported = system.get("hostname") if isinstance(system, dict) else None
         glances_hostname = None if _looks_like_container_id(reported) else reported
@@ -131,8 +168,10 @@ async def poll_host(hostname: str | None, addr: str | None, label: str | None = 
             "uptime": system.get("uptime") if isinstance(system, dict) else None,
             "os": system.get("os_name") if isinstance(system, dict) else None,
         }
-    except Exception:  # noqa: BLE001 — unreachable, timed out, or garbage back
-        print(f"[metrics] OFFLINE {hostname} ({addr})")
+    except Exception as err:  # noqa: BLE001 — unreachable, timed out, or garbage back
+        # The reason is the whole value of this line: "404" and "timed out" look
+        # identical on the card and need opposite fixes.
+        print(f"[metrics] OFFLINE {hostname} ({addr}): {err!r}")
         return {"hostname": hostname or addr, "label": label, "addr": addr, "online": False}
 
 
