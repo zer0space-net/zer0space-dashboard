@@ -42,12 +42,12 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import ai, app_release, auth, config, crimson, crimson_sso, db, metrics, music, totp, vault
+from . import ai, app_release, auth, config, crimson, crimson_sso, db, metrics, music, totp, trading, vault
 
 # Bump when static assets change in a way browsers must not keep. Templates
 # append it to every CSS/JS URL, which is what makes it safe to serve them with
 # a long max-age despite there being no build step and no content hashes.
-ASSET_VERSION = "4.8.2"
+ASSET_VERSION = "4.9.0"
 
 # Ceiling on a buffered request body. The API only ever receives small JSON
 # objects — the largest legitimate one is a vault entry, capped by
@@ -149,6 +149,8 @@ def page(request: Request, name: str, **context: Any) -> Response:
             "crimson_enabled": config.CRIMSON_ENABLED,
             # Show the Music entry in the sidebar only when its gateway is wired.
             "music_enabled": config.MUSIC_ENABLED,
+            # Visible to every signed-in user, although only the owner gets in.
+            "trading_enabled": config.TRADING_ENABLED,
             # Show the AI chat panel only when the gateway is wired. The panel is
             # useless without it, and an empty view is worse than no view.
             "ai_enabled": config.AI_ENABLED,
@@ -251,7 +253,8 @@ class BodyLimitMiddleware:
 
     def _limit_for(self, path: str) -> int:
         # The Crimson and Music gateways forward POST bodies for a third-party
-        # API, so they get their own, looser ceiling rather than the API's.
+        # API, so they get their own, looser ceiling rather than the API's. The
+        # trading agent only takes small JSON bodies and keeps the normal one.
         for prefix in (config.CRIMSON_PATH, config.MUSIC_PATH):
             if path == prefix or path.startswith(prefix + "/"):
                 return self.proxy_max_bytes
@@ -309,14 +312,14 @@ class CsrfMiddleware:
 
         request = Request(scope)
         path = request.url.path
-        # The /crimson and /music gateways are exempt from the dashboard's
-        # double-submit CSRF: both proxied apps authenticate to their backend by
+        # The /crimson, /music and /trading gateways are exempt from the dashboard's
+        # double-submit CSRF: the proxied apps authenticate to their backend by
         # their own scheme and have no zer0space CSRF token to echo. Cross-site
         # POSTs are still blocked the same way the login endpoints are — the
         # session cookie is samesite=strict.
         is_proxied = any(
             path == prefix or path.startswith(prefix + "/")
-            for prefix in (config.CRIMSON_PATH, config.MUSIC_PATH)
+            for prefix in (config.CRIMSON_PATH, config.MUSIC_PATH, config.TRADING_PATH)
         )
         if (
             request.method not in auth.CSRF_SAFE_METHODS
@@ -504,6 +507,10 @@ async def lifespan(app: FastAPI):
     if config.MUSIC_ENABLED:
         token = "token set" if config.MUSIC_SERVICE_TOKEN else "NO SERVICE TOKEN"
         print(f"[music] gateway on {config.MUSIC_PATH} (service={config.MUSIC_URL}, {token})")
+    if config.TRADING_ENABLED:
+        token = "token set" if config.TRADING_SERVICE_TOKEN else "NO SERVICE TOKEN"
+        owner = "owner set" if config.TRADING_OWNER else "NO OWNER, nobody has access"
+        print(f"[trading] gateway on {config.TRADING_PATH} (service={config.TRADING_URL}, {token}, {owner})")
     if config.AI_ENABLED:
         state = "ready" if ai.configured() else "no shared token yet"
         print(f"[ai] gateway on /api/ai (service={config.AI_SERVICE_URL}, {state})")
@@ -516,6 +523,7 @@ async def lifespan(app: FastAPI):
         await metrics.close()
         await crimson.close()
         await music.close()
+        await trading.close()
         await ai.close()
         await db.close()
 
@@ -810,6 +818,40 @@ if config.MUSIC_ENABLED:
             return fail(401, "UNAUTHORIZED", "Sign in to zer0space to use Music")
         user, username = who
         return await music.proxy(request, path, user=user, username=username)
+
+
+# --- Trading agent gateway --------------------------------------------------
+# Mounted only when TRADING_URL is configured. A session is not enough here:
+# only the admin named in TRADING_OWNER gets through, everyone else is told so.
+if config.TRADING_ENABLED:
+
+    @app.get("/trading", include_in_schema=False)
+    async def trading_root() -> Response:
+        # No session check needed, the target does it.
+        return RedirectResponse(config.TRADING_PATH + "/", status_code=307)
+
+    @app.api_route(
+        "/trading/{path:path}",
+        methods=["GET", "HEAD", "POST", "PUT", "DELETE"],
+        include_in_schema=False,
+    )
+    async def trading_proxy(request: Request, path: str) -> Response:
+        # A page load gets a page, a fetch() gets a status it can act on.
+        wants_html = "text/html" in request.headers.get("accept", "")
+        session = get_session(request)
+        if not session or not session.get("user_id"):
+            if wants_html:
+                return RedirectResponse("/login", status_code=303)
+            return fail(401, "UNAUTHORIZED", "Sign in to zer0space to use the trading agent")
+        if not trading.is_owner(session):
+            print(f"[trading] access denied for user {session['user_id']}")
+            if wants_html:
+                response = page(request, "trading_denied.html")
+                response.status_code = 403
+                response.headers["cache-control"] = "no-store, private"
+                return response
+            return fail(403, "TRADING_FORBIDDEN", "No access to the trading agent")
+        return await trading.proxy(request, path, session)
 
 
 @app.exception_handler(ApiError)

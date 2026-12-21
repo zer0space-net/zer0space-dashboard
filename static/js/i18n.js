@@ -43,6 +43,7 @@
     'nav.collapse': 'Seitenleiste einklappen',
     'nav.expand': 'Seitenleiste ausklappen',
     'nav.monitoring': 'Monitoring',
+    'nav.trading': 'KI-Agent',
 
     /* Only the page chrome lives here. The documentation text itself is in
        static/js/docs-content.js, where every block carries its own de/en pair —
@@ -162,6 +163,8 @@
     'err404.sub': 'Die Seite, die du suchst, gibt es nicht.',
     'err404.toDashboard': 'Zum Dashboard',
     'err404.toHome': 'Zur Startseite',
+    'tradingDenied.title': 'Kein Zugriff',
+    'tradingDenied.sub': 'Der KI-Agent ist nur für den Besitzer freigegeben.',
 
     'maint.badge': 'Wartung',
     'maint.kicker': 'Wir verbessern gerade',
@@ -417,6 +420,9 @@
     'err.CRIMSON_BAD_PATH': 'Ungültiger Pfad.',
     'err.MUSIC_UNREACHABLE': 'Music ist gerade nicht erreichbar.',
     'err.MUSIC_BAD_PATH': 'Ungültiger Pfad.',
+    'err.TRADING_UNREACHABLE': 'Der KI-Agent ist gerade nicht erreichbar.',
+    'err.TRADING_FORBIDDEN': 'Kein Zugriff auf den KI-Agenten.',
+    'err.TRADING_BAD_PATH': 'Ungültiger Pfad.',
     'err.INVITE_INVALID': 'Einladungscode ungültig oder abgelaufen.',
     'err.INVITE_QUOTA': 'Einladungslimit erreicht. Später erneut versuchen.',
     'err.INVITE_EXPIRY_INVALID': 'Gültigkeit muss zwischen 1 und 90 Tagen liegen.',
@@ -617,6 +623,7 @@
     'nav.collapse': 'Collapse sidebar',
     'nav.expand': 'Expand sidebar',
     'nav.monitoring': 'Monitoring',
+    'nav.trading': 'AI agent',
 
     'docs.title': 'Documentation',
     'docs.sub': 'How zer0space is built, and why',
@@ -733,6 +740,8 @@
     'err404.sub': 'The page you’re looking for doesn’t exist.',
     'err404.toDashboard': 'Go to Dashboard',
     'err404.toHome': 'Go to home',
+    'tradingDenied.title': 'No access',
+    'tradingDenied.sub': 'The AI agent is only open to its owner.',
 
     'maint.badge': 'Maintenance',
     'maint.kicker': 'We’re improving',
@@ -986,6 +995,9 @@
     'err.CRIMSON_BAD_PATH': 'Invalid path.',
     'err.MUSIC_UNREACHABLE': 'Music is temporarily unreachable.',
     'err.MUSIC_BAD_PATH': 'Invalid path.',
+    'err.TRADING_UNREACHABLE': 'The AI agent is temporarily unreachable.',
+    'err.TRADING_FORBIDDEN': 'No access to the AI agent.',
+    'err.TRADING_BAD_PATH': 'Invalid path.',
     'err.INVITE_INVALID': 'Invitation code invalid or expired.',
     'err.INVITE_QUOTA': 'Invite limit reached. Try again later.',
     'err.INVITE_EXPIRY_INVALID': 'Expiry must be between 1 and 90 days.',

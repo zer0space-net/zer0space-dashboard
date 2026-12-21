@@ -22,7 +22,7 @@
    sample below is copied from the file it names. */
 
 window.ZS_DOCS = {
-  version: '4.8.2',
+  version: '4.9.0',
 
   sections: [
 
@@ -2666,6 +2666,48 @@ async def crimson_media_proxy(request: Request, proxy_name: str) -> Response:
           type: 'p',
           de: 'Der vollständige Deploy-Ablauf — Datenbank `zer0space_music`, die beiden Secrets, die Portainer-Schritte — steht in `docs/deploy.md` im Music-Repo. Die Dashboard-Seite ist in `docs/music.md` beschrieben.',
           en: 'The full deployment runbook — the `zer0space_music` database, the two secrets, the Portainer steps — is in `docs/deploy.md` in the music repo. The dashboard side is described in `docs/music.md`.'
+        }
+      ]
+    },
+
+    /* ====================================================================== */
+    {
+      id: 'trading',
+      icon: 'chart-line',
+      title: { de: 'KI-Agent', en: 'AI agent' },
+      blocks: [
+        {
+          type: 'lead',
+          de: 'Ein eigener Stack analysiert eine feste Liste von Aktien und ETFs und schlägt Käufe oder Verkäufe vor. Nach deiner Freigabe gehen **Paper-Orders** an Alpaca, also Spielgeld. Echtes Geld ist im Code nicht vorgesehen.',
+          en: 'A separate stack analyses a fixed list of stocks and ETFs and proposes buying or selling. After your approval, **paper orders** go to Alpaca, which means play money. The code has no path to real money.'
+        },
+        { type: 'h3', de: 'Wer hineinkommt', en: 'Who gets in' },
+        {
+          type: 'p',
+          de: 'Den Eintrag in der Seitenleiste sehen alle Angemeldeten. Öffnen kann ihn nur der Admin, der in `TRADING_OWNER` steht, alle anderen sehen «Kein Zugriff». Ohne gesetzten Besitzer hat niemand Zugriff. Der Agent prüft Token, Rolle und Namen ein zweites Mal.',
+          en: 'Everyone who is signed in sees the sidebar entry. Only the admin named in `TRADING_OWNER` can open it, everyone else sees "No access". With no owner set, nobody gets in. The agent checks token, role and name a second time.'
+        },
+        { type: 'h3', de: 'Konfiguration', en: 'Configuration' },
+        {
+          type: 'table',
+          head: { de: ['Variable', 'Bedeutung'], en: ['Variable', 'Meaning'] },
+          rows: {
+            de: [
+              ['`TRADING_URL`', 'Adresse des Agenten, `http://trading-api:8000`. **Nicht gesetzt = alles inert**: `/trading` gibt 404, der Eintrag bleibt versteckt.'],
+              ['`TRADING_SERVICE_TOKEN`', 'Gemeinsames Token, mindestens 32 Zeichen, auf beiden Seiten identisch.'],
+              ['`TRADING_OWNER`', 'Benutzername des einen Admins mit Zugriff, auf beiden Seiten identisch. Gross- und Kleinschreibung zählt.']
+            ],
+            en: [
+              ['`TRADING_URL`', 'Address of the agent, `http://trading-api:8000`. **Unset = everything is inert**: `/trading` 404s and the entry stays hidden.'],
+              ['`TRADING_SERVICE_TOKEN`', 'Shared token, at least 32 characters, identical on both sides.'],
+              ['`TRADING_OWNER`', 'Username of the one admin with access, identical on both sides. Upper and lower case matter.']
+            ]
+          }
+        },
+        {
+          type: 'p',
+          de: 'Die Dashboard-Seite ist in `docs/trading.md` beschrieben, der Agent selbst im README des Repos `zer0space-trading-agent`.',
+          en: 'The dashboard side is described in `docs/trading.md`, the agent itself in the README of the `zer0space-trading-agent` repo.'
         }
       ]
     },

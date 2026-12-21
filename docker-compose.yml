@@ -107,6 +107,14 @@ services:
       # music_service_token secret (see secrets: below) is what makes the
       # identity header this gateway sends trustworthy — both are needed.
       - MUSIC_URL=${MUSIC_URL:-http://music:8000}
+      # ── Trading agent gateway ───────────────────────────────────────
+      # Off by default: the agent is its own stack and may not run yet. Set
+      # TRADING_URL=http://trading-api:8000 plus the token and the owner as
+      # stack env in Portainer, with the same token and owner in the agent's
+      # stack. Only that one admin account gets in. See docs/trading.md.
+      - TRADING_URL=${TRADING_URL:-}
+      - TRADING_SERVICE_TOKEN=${TRADING_SERVICE_TOKEN:-}
+      - TRADING_OWNER=${TRADING_OWNER:-}
       - CRIMSON_CLIENT_URL=${CRIMSON_CLIENT_URL:-http://zer0space-crimson-client:80}
       - CRIMSON_API_URL=${CRIMSON_API_URL:-http://zer0space-crimson-api:8000}
       # No default anymore; This is a live registration credential for the Crimson
