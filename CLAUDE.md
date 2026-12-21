@@ -72,6 +72,7 @@ src/
 ├── vault.py     PBKDF2 + AES-256-GCM, vault CRUD helpers
 ├── metrics.py   Docker socket proxy + Glances polling, status tiles
 ├── ai.py        Gateway to the zer0space-ai service (session gate + proxy)
+├── trading.py   Gateway to the trading agent, open to TRADING_OWNER only
 ├── app_release.py  Latest Android app release from GitHub (Settings → App, in-app updates)
 └── main.py      FastAPI app: middleware, routes, lifespan
 static/
@@ -91,6 +92,7 @@ docs/
 ├── security.md   Auth system, invite flow, secrets, rate limits, vault
 ├── android-app.md  The Android app: release lookup, download, in-app update flow
 ├── ai.md         The AI assistant integration and its boundaries
+├── trading.md    The trading agent gateway and who gets in
 └── design.md     The visual language and where the artwork comes from
 ```
 
@@ -208,7 +210,7 @@ schema change.
 
 `/docs` is the in-app explanation of the whole platform — architecture, request
 path, database, auth, 2FA, vault, metrics, frontend, the AI service, Crimson,
-deployment, operations, the API and the conventions. Sixteen sections, session
+deployment, operations, the API and the conventions. Eighteen sections, session
 gated like `/monitoring` (it names hostnames, secret names and the rate-limit
 thresholds).
 

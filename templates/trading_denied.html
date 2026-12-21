@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+
+{# Shown to signed-in users who are not TRADING_OWNER. The sidebar entry is
+   visible to everyone on purpose, so this page has to say plainly why it stops. #}
+{% block title %}Kein Zugriff — Zer0space{% endblock %}
+{% block body_class %}page-status{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="/static/css/errors.css?v={{ asset_version }}">{% endblock %}
+
+{% block body %}
+<main class="status-page" id="main">
+  <div class="status-inner">
+    <header class="status-brand">{{ ui.wordmark("/dashboard") }}</header>
+    <p class="status-code" aria-hidden="true">403</p>
+    <h1 class="status-title" data-i18n="tradingDenied.title">Kein Zugriff</h1>
+    <p class="status-sub muted" data-i18n="tradingDenied.sub">Der KI-Agent ist nur für den Besitzer freigegeben.</p>
+    <div class="status-actions">
+      <a class="btn btn-primary" href="/dashboard" data-i18n="err404.toDashboard">Zum Dashboard</a>
+    </div>
+  </div>
+</main>
+{% endblock %}
+
+{% block chibi %}{% endblock %}

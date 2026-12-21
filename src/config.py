@@ -289,6 +289,19 @@ MUSIC_SERVICE_TOKEN = read_secret("music_service_token", "MUSIC_SERVICE_TOKEN") 
 MUSIC_USER_HEADER = os.environ.get("MUSIC_USER_HEADER", "X-Zer0space-User")
 MUSIC_USER_NAME_HEADER = os.environ.get("MUSIC_USER_NAME_HEADER", "X-Zer0space-Username")
 
+# --- Trading agent gateway --------------------------------------------------
+# The trading agent (github.com/zer0space-net/zer0space-trading-agent) analyses
+# stocks and places paper orders. It is served at /trading and, unlike Music, is
+# open to exactly one account: the admin named in TRADING_OWNER. An unset owner
+# means nobody gets in. See docs/trading.md.
+#
+# Inert until TRADING_URL is set: /trading 404s and the sidebar entry is hidden.
+TRADING_PATH = "/trading"
+TRADING_URL = os.environ.get("TRADING_URL", "").rstrip("/") or None
+TRADING_ENABLED = bool(TRADING_URL)
+TRADING_SERVICE_TOKEN = read_secret("trading_service_token", "TRADING_SERVICE_TOKEN") or ""
+TRADING_OWNER = os.environ.get("TRADING_OWNER", "").strip()
+
 # --- Android app ------------------------------------------------------------
 # The zer0space Android app (github.com/zer0space-net/zer0space-android-app) is
 # offered under Settings → App, and its in-app updater asks this dashboard which
