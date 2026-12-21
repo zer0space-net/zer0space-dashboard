@@ -47,7 +47,7 @@ from . import ai, app_release, auth, config, crimson, crimson_sso, db, metrics, 
 # Bump when static assets change in a way browsers must not keep. Templates
 # append it to every CSS/JS URL, which is what makes it safe to serve them with
 # a long max-age despite there being no build step and no content hashes.
-ASSET_VERSION = "4.8.1"
+ASSET_VERSION = "4.8.2"
 
 # Ceiling on a buffered request body. The API only ever receives small JSON
 # objects — the largest legitimate one is a vault entry, capped by
@@ -861,7 +861,7 @@ async def healthz() -> JSONResponse:
 
 @app.get("/favicon.ico", include_in_schema=False)
 async def favicon() -> Response:
-    return FileResponse(config.STATIC_DIR / "img" / "favicon.svg", media_type="image/svg+xml")
+    return FileResponse(config.STATIC_DIR / "img" / "favicon-serious.svg", media_type="image/svg+xml")
 
 
 @app.get("/", response_class=HTMLResponse)

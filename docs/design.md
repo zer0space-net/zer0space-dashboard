@@ -156,7 +156,8 @@ backdrop-filter disabled shows text sitting directly on the artwork.
 | `logo-icon.png` | `logo3.png` | Apple touch icon |
 | `banner.jpg` | `banner.png` | README, social preview |
 | `chibi-01…10.jpg` | `Chibli2.png`, sliced 5×2 | The corner companion, 404, maintenance |
-| `favicon.svg` | hand-written | Browser tab |
+| `favicon-serious.svg` | hand-written | Browser tab, default style |
+| `favicon.svg` | hand-written | Browser tab, colourful style (swapped in by `boot.js`) |
 
 Backdrops are never shown at full strength. `.sky-photo` masks the illustration
 into one edge at 50% opacity so it frames the content instead of competing with

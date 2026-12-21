@@ -22,7 +22,7 @@
    sample below is copied from the file it names. */
 
 window.ZS_DOCS = {
-  version: '4.8.1',
+  version: '4.8.2',
 
   sections: [
 

@@ -80,6 +80,8 @@
     var next = value === 'color' ? 'color' : 'serious';
     var changed = next !== currentStyle();
     root.setAttribute('data-style', next);
+    var icon = document.querySelector('link[rel="icon"]');
+    if (icon) icon.setAttribute('href', '/static/img/' + (next === 'color' ? 'favicon.svg' : 'favicon-serious.svg'));
     syncControls();
     // The starfield starts and stops on this, and a few strings differ between
     // the looks (the '@serious' keys in i18n.js).
